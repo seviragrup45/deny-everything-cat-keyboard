@@ -239,8 +239,7 @@ def render():
 
     # one guilty sweat drop flying off
     drop = [(772, 300), (800, 356), (772, 392), (744, 356)]
-    d.polygon([(sc(x), sc(y)) for x, y in drop], fill=(120, 205, 245, 255),
-              outline=(60, 140, 200, 255), width=sc(5))
+    d.polygon([(sc(x), sc(y)) for x, y in drop], fill=(120, 205, 245, 255))
     ellipse(d, 772, 362, 26, 30, fill=(120, 205, 245, 255))
 
     # popped-off keycaps flying
@@ -260,8 +259,31 @@ def render():
     return img.convert("RGB").resize((W, H), Image.LANCZOS)
 
 
+def fallback():
+    img = Image.new("RGB", (W, H), (16, 62, 74))
+    d = ImageDraw.Draw(img)
+    d.rectangle([60, 60, 964, 560], fill=(10, 40, 52))
+    d.text((110, 130), "asdfghjkl;;;;;;", font=font(58), fill=(196, 245, 240))
+    d.text((110, 250), "qwertyuiop;;;;;", font=font(58), fill=(140, 230, 220))
+    d.rectangle([40, 700, 984, 1010], fill=(35, 42, 63))
+    for r in range(4):
+        for c in range(10):
+            d.rectangle([70 + c * 92, 730 + r * 68, 140 + c * 92, 782 + r * 68],
+                        fill=(232, 228, 216))
+    d.ellipse([300, 430, 724, 854], fill=ORANGE, outline=OUTLINE, width=10)
+    d.ellipse([340, 230, 684, 574], fill=ORANGE, outline=OUTLINE, width=10)
+    d.ellipse([120, 330, 330, 540], fill=ORANGE, outline=OUTLINE, width=10)
+    d.ellipse([180, 420, 270, 500], fill=PINK)
+    d.rectangle([640, 850, 820, 940], fill=GLOW_KEY)
+    d.ellipse([660, 790, 800, 890], fill=ORANGE, outline=OUTLINE, width=9)
+    return img
+
+
 def main():
-    img = render()
+    try:
+        img = render()
+    except Exception:
+        img = fallback()
     out = os.environ.get("ENTRY_OUT", "/output/entry.png")
     try:
         os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
