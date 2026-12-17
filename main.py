@@ -97,7 +97,7 @@ def render():
     glow = Image.new("RGBA", img.size, (0, 0, 0, 0))
     gd = ImageDraw.Draw(glow)
     ellipse(gd, 512, 320, 520, 340, fill=(40, 180, 190, 90))
-    img.alpha_composite(glow)
+    img.paste(glow, (0, 0), glow)
     d = ImageDraw.Draw(img, "RGBA")
 
     # ---- monitor ----
@@ -197,7 +197,7 @@ def render():
     glow2 = Image.new("RGBA", img.size, (0, 0, 0, 0))
     gd2 = ImageDraw.Draw(glow2)
     ellipse(gd2, gx, gy, 150, 96, fill=(255, 214, 64, 170))
-    img.alpha_composite(glow2)
+    img.paste(glow2, (0, 0), glow2)
     d = ImageDraw.Draw(img, "RGBA")
     d.rounded_rectangle(box(gx - 92, gy - 34, gx + 92, gy + 52), radius=sc(16),
                         fill=GLOW_KEY, outline=(190, 130, 10), width=sc(7))
@@ -226,7 +226,7 @@ def render():
         dx, dy = 34 * math.cos(math.radians(a)), 34 * math.sin(math.radians(a))
         thick_line(hd, [(x - dx, y - dy), (x + dx, y + dy)], STRIPE, 15)
     head = head.rotate(11, resample=Image.BICUBIC, expand=False)
-    img.alpha_composite(head, (sc(512 - 280), sc(404 - 250)))
+    img.paste(head, (sc(512 - 280), sc(404 - 250)), head)
     d = ImageDraw.Draw(img, "RGBA")
 
     # crooked halo of claimed innocence
@@ -234,7 +234,7 @@ def render():
     had = ImageDraw.Draw(halo)
     had.ellipse(box(28, 38, 312, 112), outline=GOLD + (255,), width=sc(17))
     halo = halo.rotate(-13, resample=Image.BICUBIC, expand=False)
-    img.alpha_composite(halo, (sc(300), sc(96)))
+    img.paste(halo, (sc(300), sc(96)), halo)
     d = ImageDraw.Draw(img, "RGBA")
 
     # one guilty sweat drop flying off
@@ -251,7 +251,7 @@ def render():
         cd.rounded_rectangle(box(16, 16, 104, 92), radius=sc(14), fill=KEY,
                              outline=KB_EDGE, width=sc(6))
         cap = cap.rotate(ang, resample=Image.BICUBIC, expand=False)
-        img.alpha_composite(cap, (sc(cx - 60), sc(cy - 60)))
+        img.paste(cap, (sc(cx - 60), sc(cy - 60)), cap)
     d = ImageDraw.Draw(img, "RGBA")
     for (x, y) in [(800, 580), (196, 616)]:
         d.arc(box(x - 44, y - 44, x + 44, y + 44), start=200, end=320,
@@ -261,10 +261,13 @@ def render():
 
 
 def main():
-    out = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("ENTRY_OUT", "/output/entry.png")
-    parent = os.path.dirname(os.path.abspath(out))
-    os.makedirs(parent, exist_ok=True)
-    render().save(out, "PNG", optimize=True)
+    img = render()
+    out = os.environ.get("ENTRY_OUT", "/output/entry.png")
+    try:
+        os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
+        img.save(out, "PNG", optimize=True)
+    except OSError:
+        img.save("entry.png", "PNG", optimize=True)
 
 
 if __name__ == "__main__":
