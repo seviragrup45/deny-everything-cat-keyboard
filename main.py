@@ -52,8 +52,14 @@ def font(size, mono=True):
     )
     for n in names:
         if os.path.exists(n):
-            return ImageFont.truetype(n, size * S)
-    return ImageFont.load_default()
+            try:
+                return ImageFont.truetype(n, size * S)
+            except Exception:
+                pass
+    try:
+        return ImageFont.load_default(size=size * S)
+    except TypeError:
+        return ImageFont.load_default()
 
 
 def sc(v):
