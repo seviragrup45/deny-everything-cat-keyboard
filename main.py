@@ -14,7 +14,7 @@ import math
 import os
 import sys
 
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFont
 
 S = 2  # supersample factor
 W = H = 1024
@@ -97,7 +97,7 @@ def render():
     glow = Image.new("RGBA", img.size, (0, 0, 0, 0))
     gd = ImageDraw.Draw(glow)
     ellipse(gd, 512, 320, 520, 340, fill=(40, 180, 190, 90))
-    img.alpha_composite(glow.filter(ImageFilter.GaussianBlur(sc(60))))
+    img.alpha_composite(glow)
     d = ImageDraw.Draw(img, "RGBA")
 
     # ---- monitor ----
@@ -197,7 +197,7 @@ def render():
     glow2 = Image.new("RGBA", img.size, (0, 0, 0, 0))
     gd2 = ImageDraw.Draw(glow2)
     ellipse(gd2, gx, gy, 150, 96, fill=(255, 214, 64, 170))
-    img.alpha_composite(glow2.filter(ImageFilter.GaussianBlur(sc(34))))
+    img.alpha_composite(glow2)
     d = ImageDraw.Draw(img, "RGBA")
     d.rounded_rectangle(box(gx - 92, gy - 34, gx + 92, gy + 52), radius=sc(16),
                         fill=GLOW_KEY, outline=(190, 130, 10), width=sc(7))
@@ -234,7 +234,7 @@ def render():
     had = ImageDraw.Draw(halo)
     had.ellipse(box(28, 38, 312, 112), outline=GOLD + (255,), width=sc(17))
     halo = halo.rotate(-13, resample=Image.BICUBIC, expand=False)
-    img.alpha_composite(halo.filter(ImageFilter.GaussianBlur(sc(1))), (sc(300), sc(96)))
+    img.alpha_composite(halo, (sc(300), sc(96)))
     d = ImageDraw.Draw(img, "RGBA")
 
     # one guilty sweat drop flying off
